@@ -1,0 +1,106 @@
+import { Model } from 'mongoose';
+import { Repository } from 'typeorm';
+import { ChainsService } from '../chains/chains.service';
+import { AnalyzeStrategyDto, CreateStrategyDto, PresetStrategyDto } from './dto/strategy.dto';
+import { StrategyLegEntity } from './entities/strategy-leg.entity';
+import { StrategyEntity } from './entities/strategy.entity';
+import { AnalysisSnapshotDocument } from './schemas/analysis-snapshot.schema';
+export declare class StrategiesService {
+    private readonly strategiesRepo;
+    private readonly legsRepo;
+    private readonly analysisModel;
+    private readonly chainsService;
+    constructor(strategiesRepo: Repository<StrategyEntity>, legsRepo: Repository<StrategyLegEntity>, analysisModel: Model<AnalysisSnapshotDocument>, chainsService: ChainsService);
+    getPresets(): string[];
+    buildPreset(dto: PresetStrategyDto, userId: string): Promise<{
+        name: "Long straddle" | "Bull call spread" | "Iron condor";
+        chainSnapshotId: string;
+        legs: {
+            side: "BUY" | "SELL";
+            type: "CE" | "PE";
+            strike: number;
+            expiry: string;
+            lots: number;
+            ltp: number;
+        }[];
+    }>;
+    create(dto: CreateStrategyDto, userId: string): Promise<StrategyEntity>;
+    list(userId: string): Promise<StrategyEntity[]>;
+    remove(id: string, userId: string): Promise<{
+        deleted: boolean;
+    }>;
+    analyze(dto: AnalyzeStrategyDto, userId: string): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string | null;
+        chainSnapshotId: string;
+        symbol: string;
+        expiry: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+    }>;
+    listAnalyses(userId: string): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string;
+        chainSnapshotId: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+        explanation: import("./schemas/analysis-snapshot.schema").ExplanationRecord | null;
+        createdAt: Date | undefined;
+    }[]>;
+    getAnalysis(analysisId: string, userId: string): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string;
+        chainSnapshotId: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+        explanation: import("./schemas/analysis-snapshot.schema").ExplanationRecord | null;
+        createdAt: Date | undefined;
+    }>;
+    attachExplanation(analysisId: string, userId: string, explanation: {
+        text: string;
+        provider: string;
+        model: string;
+        generatedAt: Date;
+    }): Promise<void>;
+    private resolveLegsFromChain;
+    private serializeAnalysis;
+}

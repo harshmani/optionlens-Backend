@@ -1,0 +1,91 @@
+import { AuthenticatedRequest } from '../auth/auth.guard';
+import { AnalyzeStrategyDto, CreateStrategyDto, PresetStrategyDto } from './dto/strategy.dto';
+import { StrategiesService } from './strategies.service';
+export declare class StrategiesController {
+    private readonly strategiesService;
+    constructor(strategiesService: StrategiesService);
+    presets(): string[];
+    buildPreset(dto: PresetStrategyDto, req: AuthenticatedRequest): Promise<{
+        name: "Long straddle" | "Bull call spread" | "Iron condor";
+        chainSnapshotId: string;
+        legs: {
+            side: "BUY" | "SELL";
+            type: "CE" | "PE";
+            strike: number;
+            expiry: string;
+            lots: number;
+            ltp: number;
+        }[];
+    }>;
+    analyze(dto: AnalyzeStrategyDto, req: AuthenticatedRequest): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string | null;
+        chainSnapshotId: string;
+        symbol: string;
+        expiry: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+    }>;
+    listAnalyses(req: AuthenticatedRequest): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string;
+        chainSnapshotId: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+        explanation: import("./schemas/analysis-snapshot.schema").ExplanationRecord | null;
+        createdAt: Date | undefined;
+    }[]>;
+    getAnalysis(id: string, req: AuthenticatedRequest): Promise<{
+        spot: number;
+        lotSize: number;
+        ratePercent: number;
+        snapshotTime: string;
+        netPremium: number;
+        maxProfit: number | "Unlimited";
+        maxLoss: number | "Unlimited";
+        breakevens: number[];
+        legs: import("../engine").AnalyzedLeg[];
+        netGreeks: import("../engine").NetGreeksResult;
+        payoffCurve: import("../engine").PayoffPoint[];
+        hasUnavailableTodayCurve: boolean;
+        analysisId: string;
+        chainSnapshotId: string;
+        strategyId: string | null;
+        strategyName: string | null;
+        ivShiftPoints: number;
+        daysForward: number;
+        explanation: import("./schemas/analysis-snapshot.schema").ExplanationRecord | null;
+        createdAt: Date | undefined;
+    }>;
+    list(req: AuthenticatedRequest): Promise<import("./entities/strategy.entity").StrategyEntity[]>;
+    create(dto: CreateStrategyDto, req: AuthenticatedRequest): Promise<import("./entities/strategy.entity").StrategyEntity>;
+    remove(id: string, req: AuthenticatedRequest): Promise<{
+        deleted: boolean;
+    }>;
+}
